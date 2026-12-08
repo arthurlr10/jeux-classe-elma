@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les Cartes des Déterminants</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff7e8;--ink:#2b2b3a;--green:#2e9d6a;--green-l:#e3f4ea;--orange:#f59a23;--orange-l:#fff0d6;--blue:#2fa6dc;--blue-l:#e0f3fc;--purple:#8a63d2;--purple-l:#efe8fb;--red:#e5604d;--red-l:#fde4e1;--line:#eadfc9}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:'Fredoka',system-ui,'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;
+ background-image:radial-gradient(circle at 5% 0,#e3f4ea 0,transparent 38%),radial-gradient(circle at 100% 100%,#e0f3fc 0,transparent 35%);background-attachment:fixed}
+#app{max-width:900px;margin:0 auto;padding:14px 16px 60px}
+button{font-family:inherit;color:inherit}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.brand{font-weight:700;font-size:1.05rem;background:var(--green);color:#fff;padding:7px 14px;border-radius:12px}
+.tools{display:flex;gap:8px}
+.chip{border:2px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:.95rem;font-weight:500;cursor:pointer}
+.chip:hover{border-color:var(--blue)}
+.prog{height:10px;background:#fff;border:2px solid var(--line);border-radius:99px;overflow:hidden;margin-bottom:14px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--orange),#ffc65c);border-radius:99px;transition:width .4s}
+.card{background:#fff;border:3px solid var(--line);border-radius:24px;padding:20px;box-shadow:0 6px 0 var(--line);margin-bottom:16px}
+h1{font-size:clamp(1.9rem,6vw,3rem);line-height:1.1;margin:.2em 0 .3em;text-align:center}
+h2{margin:.1em 0 .4em;font-size:1.6rem}
+.o{color:var(--orange)}
+.hero{text-align:center;padding:6px 0 4px}
+.mascot{font-size:4.2rem;line-height:1;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-3deg)}}
+.lead{text-align:center;font-size:1.15rem;margin:0 0 10px;color:#55556b}
+.btn{display:block;width:100%;border:0;border-radius:18px;background:var(--orange);color:#fff;font-size:1.25rem;font-weight:700;padding:14px 20px;cursor:pointer;box-shadow:0 6px 0 #cf7d0c;transition:transform .08s,box-shadow .08s;margin-top:14px}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(5px);box-shadow:0 1px 0 #cf7d0c}
+.btn.green{background:var(--green);box-shadow:0 6px 0 #1f7a50}
+.btn.ghost{background:#fff;color:var(--ink);border:3px solid var(--line);box-shadow:0 5px 0 var(--line)}
+.det{color:var(--orange);font-weight:700}.nom{color:var(--blue);font-weight:600}
+
+/* accueil : trois paquets */
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin:10px 0 16px}
+.gc{position:relative;text-align:left;border:3px solid var(--line);background:#fff;border-radius:22px;padding:0 0 14px;cursor:pointer;box-shadow:0 7px 0 var(--line);overflow:hidden;transition:transform .1s;display:flex;flex-direction:column}
+.gc:hover{transform:translateY(-4px) rotate(-.6deg)}
+.gc:active{transform:translateY(3px);box-shadow:0 2px 0 var(--line)}
+.gc .gb{height:16px;background:var(--c)}
+.gc .ge{font-size:3.2rem;line-height:1;padding:14px 16px 4px}
+.gc b{font-size:1.3rem;padding:0 16px}
+.gc span.d{padding:4px 16px 0;color:#55556b;line-height:1.35}
+.gc small{padding:8px 16px 0;color:#8a8a9c;font-weight:500}
+.gc .gs{position:absolute;top:26px;right:14px;font-size:1.1rem;letter-spacing:2px}
+.gc .num{position:absolute;top:22px;right:14px;background:var(--c);color:#fff;border-radius:99px;font-weight:700;padding:2px 12px}
+.tip{text-align:center;color:#6b6b80;margin-top:4px}
+
+/* messages */
+.qmeta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#6b6b80;font-size:.95rem;font-weight:500;margin-bottom:10px}
+.qmeta b{color:var(--green)}
+.ask{font-size:1.2rem;font-weight:600;margin:.4em 0 .8em;text-align:center}
+.hint{text-align:center;color:#6b6b80;font-size:.95rem;margin:2px 0 10px}
+.fb{display:flex;gap:12px;align-items:flex-start;margin-top:16px;padding:14px 16px;border-radius:18px;animation:pop .25s}
+.fb.good{background:#d8f3e4}.fb.mid{background:var(--orange-l)}.fb.bad{background:var(--red-l)}
+.fb .fbm{font-size:2.2rem;line-height:1}
+.fb p{margin:.25em 0 0;font-size:1.05rem;line-height:1.4}
+@keyframes pop{from{transform:scale(.96);opacity:0}}
+#mtoast:empty{display:none}
+
+/* Jeu 1 : memory */
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(min-width:620px){.mgrid{grid-template-columns:repeat(4,1fr)}}
+.mc{border:0;background:none;padding:0;height:clamp(104px,24vw,150px);cursor:pointer;perspective:700px;-webkit-tap-highlight-color:transparent}
+.mc .in{display:block;position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.mc.up .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:6px;border:3px solid var(--line);box-shadow:0 5px 0 var(--line)}
+.face.fr{background:linear-gradient(135deg,var(--green),#47b886);color:#fff;font-size:2.4rem;border-color:#1f7a50;box-shadow:0 5px 0 #1f7a50}
+.face.bk{transform:rotateY(180deg);background:#fffdf5;font-size:clamp(1rem,3.8vw,1.3rem);font-weight:500;line-height:1.2}
+.face.bk.a{font-size:clamp(1.15rem,4.6vw,1.6rem)}
+.face.bk.b{background:var(--blue-l);border-color:var(--blue);box-shadow:0 5px 0 var(--blue)}
+.mc.done .face.bk{background:#d8f3e4;border-color:var(--green);box-shadow:0 5px 0 var(--green)}
+.mc.done{animation:pulse .4s}
+@keyframes pulse{50%{transform:scale(1.06)}}
+
+/* Jeu 2 : tri */
+.deck{display:flex;justify-content:center;margin:6px 0 14px;min-height:150px}
+.bigcard{background:#fff;border:4px solid var(--ink);border-radius:22px;padding:22px 26px;min-width:min(300px,90%);text-align:center;font-size:clamp(2.2rem,9vw,3.4rem);font-weight:600;box-shadow:0 8px 0 rgba(43,43,58,.18);position:relative;animation:deal .3s}
+.bigcard::before{content:"";position:absolute;inset:7px;border:2px dashed var(--line);border-radius:14px;pointer-events:none}
+@keyframes deal{from{transform:translateY(-30px) rotate(-6deg);opacity:0}}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt{position:relative;border:3px solid var(--line);background:#fff;border-radius:18px;padding:14px 10px;font-size:1.15rem;font-weight:600;cursor:pointer;box-shadow:0 5px 0 var(--line);transition:transform .08s;text-align:center;line-height:1.25}
+.opt small{display:block;font-weight:400;font-size:.85rem;color:#6b6b80;margin-top:3px}
+.opt .cnt{position:absolute;top:-10px;right:-6px;background:var(--ink);color:#fff;border-radius:99px;min-width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:.9rem}
+.opt:hover:not([disabled]){transform:translateY(-2px)}
+.opt:active:not([disabled]){transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+.opt[disabled]{cursor:default}
+.opt.c-def{border-color:var(--green);box-shadow:0 5px 0 var(--green)}
+.opt.c-indef{border-color:var(--purple);box-shadow:0 5px 0 var(--purple)}
+.opt.c-poss{border-color:var(--orange);box-shadow:0 5px 0 var(--orange)}
+.opt.c-demo{border-color:var(--blue);box-shadow:0 5px 0 var(--blue)}
+.opt.right{background:#d8f3e4}
+.opt.wrong{background:var(--red-l);animation:shake .3s}
+.opt.dim{opacity:.5}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* Jeu 3 : la main */
+.table{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 6px;flex-wrap:wrap}
+.slot{width:112px;height:140px;border:4px dashed var(--orange);border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:2.2rem;font-weight:700;color:var(--orange);background:var(--orange-l)}
+.slot.ok{border:4px solid var(--green);background:#d8f3e4;color:var(--green);animation:deal .3s}
+.slot.ko{border:4px solid var(--red);background:var(--red-l);color:var(--red);animation:shake .3s}
+.noun{width:auto;min-width:150px;height:140px;background:#fff;border:4px solid var(--ink);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 16px;box-shadow:0 6px 0 rgba(43,43,58,.18)}
+.noun b{font-size:clamp(1.9rem,7vw,2.6rem);color:var(--blue)}
+.noun small{color:#6b6b80;font-size:.95rem;margin-top:4px}
+.req{text-align:center;background:var(--blue-l);border-radius:16px;padding:10px 14px;font-size:1.15rem;margin:10px 0 14px}
+.hand{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:8px 0}
+.hc{width:96px;height:132px;border:3px solid var(--ink);border-radius:16px;background:#fff;font-size:1.9rem;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 6px 0 rgba(43,43,58,.2);transform:rotate(var(--r,0deg));transition:transform .12s;position:relative}
+.hc:hover:not([disabled]){transform:translateY(-10px) rotate(0)}
+.hc[disabled]{cursor:default}
+.hc small{font-size:.72rem;font-weight:600;border-radius:8px;padding:2px 6px;color:#fff;line-height:1.1}
+.hc .fl-def{background:var(--green)}.hc .fl-indef{background:var(--purple)}.hc .fl-poss{background:var(--orange)}.hc .fl-demo{background:var(--blue)}
+.hc.ok{border-color:var(--green);background:#d8f3e4;transform:translateY(-8px)}
+.hc.ko{border-color:var(--red);background:var(--red-l)}
+.hc.dim{opacity:.5}
+.hc.ok::after{content:"✔";position:absolute;top:-12px;right:-8px;background:var(--green);color:#fff;border-radius:99px;width:28px;height:28px;font-size:1rem;display:flex;align-items:center;justify-content:center}
+.trash{display:block;margin:12px auto 0;border:3px dashed #b9b9c8;background:#f4f4f8;border-radius:14px;padding:8px 16px;font-size:1rem;font-weight:600;cursor:pointer;color:#55556b}
+.trash:hover:not([disabled]){border-color:var(--red);color:var(--red)}
+.trash.ko{border-color:var(--red);background:var(--red-l);color:var(--red)}
+
+/* résultats */
+.stars{font-size:3rem;text-align:center;letter-spacing:6px}
+.geste{background:#f4f4f8;border-radius:14px;padding:10px 14px;line-height:1.5;margin-top:10px}
+.miss{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.miss span{background:var(--red-l);border-radius:12px;padding:6px 12px;font-size:1.05rem}
+.modal{position:fixed;inset:0;background:rgba(43,43,58,.55);display:flex;align-items:flex-start;justify-content:center;padding:18px;overflow:auto;z-index:50}
+.sheet{background:#fff;border-radius:24px;max-width:700px;width:100%;padding:22px;margin:auto;border:3px solid var(--green)}
+.sheet h2{background:var(--green);color:#fff;display:inline-block;padding:3px 14px;border-radius:10px;font-size:1.3rem}
+.fam{border-radius:14px;padding:10px 14px;margin:10px 0;line-height:1.45}
+.f-def{background:var(--green-l)}.f-indef{background:var(--purple-l)}.f-poss{background:var(--orange-l)}.f-demo{background:var(--blue-l)}
+.cf{position:fixed;top:-40px;font-size:1.8rem;pointer-events:none;z-index:60;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+@media(max-width:520px){.card{padding:14px}.brand{font-size:.9rem}.hc{width:84px;height:118px;font-size:1.6rem}.slot{width:96px;height:118px}.noun{height:118px;min-width:130px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ============ Utilitaires ============ */
+const $ = s => document.querySelector(s);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pickOne = a => a[Math.floor(Math.random() * a.length)];
+const GOOD = ['Bravo !', 'Excellent !', 'Bien joué !', 'Super !'];
+const BAD = ['Pas tout à fait…', 'Oups !', 'Retiens bien ça :'];
+const join = (d, n) => /[’']$/.test(d) ? d + n : d + ' ' + n;
+const phrase = (d, n) => '<span class="det">' + d + '</span>' + (/[’']$/.test(d) ? '' : ' ') + '<span class="nom">' + n + '</span>';
+
+let AC = null;
+function beep(freqs) {
+  if (S.muted) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const t = AC.currentTime;
+    freqs.forEach((f, i) => {
+      const o = AC.createOscillator(), g = AC.createGain();
+      o.type = 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.15, t + i * 0.12);
+      g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.12 + 0.22);
+      o.connect(g); g.connect(AC.destination);
+      o.start(t + i * 0.12); o.stop(t + i * 0.12 + 0.24);
+    });
+  } catch (e) {}
+}
+
+/* ============ Contenu de la leçon ============ */
+const CATS = {
+  def:   { name: 'article défini',           short: 'défini',      hint: 'quelque chose de précis', rule: 'il parle de quelque chose de précis ou que l’on connaît.' },
+  indef: { name: 'article indéfini',         short: 'indéfini',    hint: 'n’importe lequel',        rule: 'il parle de quelque chose en général ou que l’on ne connaît pas encore.' },
+  poss:  { name: 'déterminant possessif',    short: 'possessif',   hint: 'à qui ça appartient',     rule: 'il indique à qui appartient ce dont on parle.' },
+  demo:  { name: 'déterminant démonstratif', short: 'démonstratif',hint: 'je le montre du doigt',   rule: 'il sert à montrer ou à désigner ce dont on a déjà parlé.' }
+};
+
+/* ============ État ============ */
+const S = { screen: 'home', lesson: false, muted: false, best: { memory: 0, sort: 0, hand: 0 }, res: null };
+let G = null;
+
+function progress() {
+  if (S.screen === 'memory') return Math.round(G.found / 6 * 100);
+  if (S.screen === 'sort') return Math.round(G.i / G.deck.length * 100);
+  if (S.screen === 'hand') return Math.round((G.i + (G.answered ? 1 : 0)) / G.turns.length * 100);
+  return S.screen === 'result' ? 100 : 0;
+}
+function setProg() { const e = $('#pbar'); if (e) e.style.width = progress() + '%'; }
+
+/* ============ Structure commune ============ */
+function topbar() {
+  return '<div class="top"><div class="brand">🃏 Les cartes des déterminants</div><div class="tools">' +
+    (S.screen !== 'home' ? '<button class="chip" data-a="home">🏠 Les jeux</button>' : '') +
+    '<button class="chip" data-a="lesson">📖 La leçon</button>' +
+    '<button class="chip" data-a="mute" aria-label="Son">' + (S.muted ? '🔇' : '🔊') + '</button></div></div>' +
+    (S.screen === 'home' ? '' : '<div class="prog"><i id="pbar" style="width:' + progress() + '%"></i></div>');
+}
+
+function home() {
+  const stars = k => S.best[k] ? '<span class="gs">' + '⭐'.repeat(S.best[k]) + '</span>' : '';
+  const g = (k, c, e, t, d, m) => '<button class="gc" style="--c:' + c + '" data-a="start" data-v="' + k + '"><span class="gb"></span><span class="ge">' + e + '</span>' + stars(k) +
+    '<b>' + t + '</b><span class="d">' + d + '</span><small>' + m + '</small></button>';
+  return '<div class="hero"><div class="mascot">🦉</div><h1>Les Cartes des <span class="o">Déterminants</span></h1>' +
+    '<p class="lead">Choisis ton jeu de cartes !</p></div><div class="games">' +
+    g('memory', 'var(--green)', '🃏', 'Memory', 'Retourne les cartes et retrouve chaque groupe nominal avec sa signification.', '6 paires à trouver') +
+    g('sort', 'var(--purple)', '🗂️', 'Le tri des cartes', 'Une carte arrive : range-la vite sur le bon tas, parmi les 4 familles de déterminants.', '12 cartes à ranger') +
+    g('hand', 'var(--orange)', '🎴', 'La main du grammairien', 'Choisis dans ta main la carte qui s’accorde avec le nom posé sur la table.', '8 manches') +
+    '</div><p class="tip">💡 Pour jouer à deux : on se passe l’appareil à chaque tour et on compare ses étoiles !</p>';
+}
+
+function lessonModal() {
+  return '<div class="modal" data-a="bg"><div class="sheet"><h2>Je retiens</h2>' +
+    '<p style="font-size:1.1rem;line-height:1.5">Un <b>déterminant</b> est un mot placé <b>devant un nom</b>. Il fait partie du groupe nominal. Il indique le <b>genre</b> (masculin ou féminin) et le <b>nombre</b> (singulier ou pluriel) du nom.</p>' +
+    '<div class="fam f-def"><b>Les articles définis</b> : le, la, les, l’<br>Quelque chose de précis ou que l’on connaît. <i>la chaise → celle-ci et pas une autre.</i></div>' +
+    '<div class="fam f-indef"><b>Les articles indéfinis</b> : un, une, des<br>Quelque chose en général ou que l’on ne connaît pas encore. <i>une chaise → n’importe laquelle.</i></div>' +
+    '<div class="fam f-poss"><b>Les déterminants possessifs</b> : mon, ton, son, ma, ta, sa, mes, tes, ses, notre, votre, leur, nos, vos, leurs<br>À qui appartient ce dont on parle. <i>ta chaise → c’est la tienne.</i></div>' +
+    '<div class="fam f-demo"><b>Les déterminants démonstratifs</b> : ce, cette, cet, ces<br>Montrer ou désigner ce dont on a déjà parlé. <i>cette chaise → je la montre.</i></div>' +
+    '<div class="geste"><b>Les gestes du grammairien</b> : le déterminant ne peut pas être <b>supprimé</b> 🗑️ mais il peut être <b>remplacé</b> 🔁 par un autre déterminant.<br>' + phrase('votre', 'croissant') + ' → ' + phrase('mon', 'croissant') + '</div>' +
+    '<button class="btn green" data-a="closeLesson">J’ai compris, on joue !</button></div></div>';
+}
+
+function render() {
+  let h = topbar();
+  if (S.screen === 'home') h += home();
+  else if (S.screen === 'memory') h += memoryView();
+  else if (S.screen === 'sort') h += sortView();
+  else if (S.screen === 'hand') h += handView();
+  else h += resultView();
+  if (S.lesson) h += lessonModal();
+  $('#app').innerHTML = h;
+}
+
+function confetti() {
+  const em = ['🎉', '⭐', '🃏', '✨', '🦉'];
+  for (let i = 0; i < 32; i++) {
+    const s = document.createElement('span');
+    s.className = 'cf'; s.textContent = pickOne(em);
+    s.style.left = Math.random() * 100 + 'vw';
+    s.style.animationDuration = (2.5 + Math.random() * 2.5) + 's';
+    s.style.animationDelay = (Math.random() * 1.2) + 's';
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 6500);
+  }
+}
+
+/* ---------- Résultat commun ---------- */
+function finish(game, stars, title, line, extra) {
+  S.best[game] = Math.max(S.best[game], stars);
+  S.res = { game, stars, title, line, extra: extra || '' };
+  S.screen = 'result'; render();
+  if (stars >= 2) { beep([523, 659, 784, 1046]); confetti(); }
+}
+function resultView() {
+  const r = S.res;
+  return '<div class="hero"><div class="mascot">🏆</div><h1>' + r.title + '</h1></div><div class="card">' +
+    '<div class="stars">' + '⭐'.repeat(r.stars) + '<span style="opacity:.2">' + '⭐'.repeat(3 - r.stars) + '</span></div>' +
+    '<p class="lead" style="font-size:1.35rem;margin-top:8px">' + r.line + '</p>' + r.extra +
+    '<div class="geste"><b>À retenir :</b> un déterminant se place devant un nom et indique son genre et son nombre. On ne peut pas le <b>supprimer</b> 🗑️, mais on peut le <b>remplacer</b> 🔁.</div>' +
+    '<button class="btn" data-a="start" data-v="' + r.game + '">Rejouer 🔄</button><button class="btn ghost" data-a="home">Choisir un autre jeu</button></div>';
+}
+
+/* ================= JEU 1 : MEMORY ================= */
+const MPAIRS = [
+  ['la', 'chaise', 'Celle-ci et pas une autre', 'def'],
+  ['une', 'chaise', 'N’importe laquelle', 'indef'],
+  ['ta', 'chaise', 'C’est la tienne', 'poss'],
+  ['cette', 'chaise', 'Je la montre', 'demo'],
+  ['mes', 'clés', 'Ce sont les miennes', 'poss'],
+  ['des', 'bonbons', 'N’importe lesquels', 'indef'],
+  ['ces', 'fleurs', 'Je les montre', 'demo'],
+  ['notre', 'classe', 'C’est la nôtre', 'poss']
+];
+function startMemory() {
+  const cards = [];
+  shuffle(MPAIRS).slice(0, 6).forEach((p, i) => { cards.push({ pair: i, side: 'a', p }); cards.push({ pair: i, side: 'b', p }); });
+  G = { cards: shuffle(cards).map(c => Object.assign({ up: false, done: false }, c)), open: [], moves: 0, lock: false, found: 0, msg: '' };
+  S.screen = 'memory'; render();
+}
+function memoryView() {
+  return '<div class="card"><div class="qmeta"><span>🃏 Memory</span><span>Coups : <b id="mv">' + G.moves + '</b> · Paires : <b id="mf">' + G.found + '</b>/6</span></div>' +
+    '<p class="hint">Associe chaque <span class="det">déterminant</span> + <span class="nom">nom</span> à sa signification.</p><div class="mgrid">' +
+    G.cards.map((c, i) => '<button class="mc ' + (c.up ? 'up ' : '') + (c.done ? 'done' : '') + '" data-a="flip" data-v="' + i + '" aria-label="carte"><span class="in"><span class="face fr">🦉</span><span class="face bk ' + c.side + '">' +
+      (c.side === 'a' ? '<span>' + phrase(c.p[0], c.p[1]) + '</span>' : '<i>' + c.p[2] + '</i>') + '</span></span></button>').join('') +
+    '</div><div id="mtoast">' + G.msg + '</div></div>';
+}
+function flip(i) {
+  const g = G, c = g.cards[i];
+  if (g.lock || c.up || c.done) return;
+  const el = k => document.querySelector('.mc[data-v="' + k + '"]');
+  c.up = true; g.open.push(i); el(i).classList.add('up'); beep([660]);
+  if (g.open.length < 2) return;
+  g.moves++; $('#mv').textContent = g.moves;
+  const a = g.cards[g.open[0]], b = g.cards[g.open[1]], idx = g.open.slice();
+  g.open = [];
+  if (a.pair === b.pair) {
+    a.done = b.done = true; g.found++;
+    idx.forEach(k => el(k).classList.add('done'));
+    $('#mf').textContent = g.found; setProg(); beep([523, 784]);
+    g.msg = '<div class="fb good"><div class="fbm">🦉</div><div><b>✅ ' + join(a.p[0], a.p[1]) + '</b> : ' + CATS[a.p[3]].name + '.<p><i>' + a.p[2] + '</i></p></div></div>';
+    $('#mtoast').innerHTML = g.msg;
+    if (g.found === 6) setTimeout(() => {
+      if (G !== g || S.screen !== 'memory') return;
+      const st = g.moves <= 9 ? 3 : g.moves <= 12 ? 2 : 1;
+      finish('memory', st, 'Memory terminé !', 'Tu as trouvé les 6 paires en <b class="o">' + g.moves + ' coups</b>' + (st === 3 ? ' : quelle mémoire !' : ' !'));
+    }, 1300);
+  } else {
+    g.lock = true;
+    setTimeout(() => { idx.forEach(k => { g.cards[k].up = false; const e = el(k); if (e) e.classList.remove('up'); }); g.lock = false; }, 1100);
+  }
+}
+
+/* ================= JEU 2 : LE TRI DES CARTES ================= */
+const SORTP = {
+  def:   [['le', 'chat'], ['la', 'lune'], ['les', 'étoiles'], ['l’', 'école'], ['le', 'soleil'], ['la', 'porte'], ['les', 'enfants'], ['l’', 'arbre']],
+  indef: [['un', 'livre'], ['une', 'fée'], ['des', 'bonbons'], ['un', 'ballon'], ['une', 'pomme'], ['des', 'crayons']],
+  poss:  [['mon', 'vélo'], ['ta', 'trousse'], ['ses', 'amis'], ['notre', 'classe'], ['vos', 'cahiers'], ['leurs', 'jouets'], ['ma', 'sœur'], ['tes', 'clés']],
+  demo:  [['ce', 'garçon'], ['cette', 'fille'], ['cet', 'arbre'], ['ces', 'fleurs'], ['ce', 'gâteau'], ['cette', 'porte']]
+};
+function startSort() {
+  const deck = [];
+  Object.keys(SORTP).forEach(f => shuffle(SORTP[f]).slice(0, 3).forEach(x => deck.push({ d: x[0], n: x[1], f })));
+  G = { deck: shuffle(deck), i: 0, score: 0, answered: false, picked: null, miss: [], counts: { def: 0, indef: 0, poss: 0, demo: 0 }, tk: 0 };
+  S.screen = 'sort'; render();
+}
+function sortView() {
+  const c = G.deck[G.i], ok = G.picked === c.f;
+  const piles = Object.keys(CATS).map(k => {
+    let cls = 'c-' + k;
+    if (G.answered) cls += k === c.f ? ' right' : k === G.picked ? ' wrong' : ' dim';
+    return '<button class="opt ' + cls + '" data-a="pile" data-v="' + k + '" ' + (G.answered ? 'disabled' : '') + '>' + CATS[k].name.replace('déterminant ', 'dét. ') + '<small>' + CATS[k].hint + '</small><span class="cnt">' + G.counts[k] + '</span></button>';
+  }).join('');
+  let fb = '';
+  if (G.answered) {
+    fb = '<div class="fb ' + (ok ? 'good' : 'bad') + '"><div class="fbm">🦉</div><div><b>' + (ok ? '✅ ' + pickOne(GOOD) + ' +1' : '❌ ' + pickOne(BAD)) + '</b><p>« ' + join(c.d, c.n) + ' » : <b>' + CATS[c.f].name + '</b>, ' + CATS[c.f].rule + '</p></div></div>' +
+      '<button class="btn" data-a="next">' + (G.i === G.deck.length - 1 ? 'Voir le résultat 🏆' : 'Carte suivante →') + '</button>';
+  }
+  return '<div class="card"><div class="qmeta"><span>🗂️ Le tri des cartes</span><span>Carte ' + (G.i + 1) + '/' + G.deck.length + ' · Score : <b>' + G.score + '</b></span></div>' +
+    '<p class="ask">Sur quel tas ranges-tu cette carte ?</p><div class="deck"><div class="bigcard">' + phrase(c.d, c.n) + '</div></div><div class="opts">' + piles + '</div>' + fb + '</div>';
+}
+function sortPick(k) {
+  if (G.answered) return;
+  const c = G.deck[G.i], ok = k === c.f;
+  G.answered = true; G.picked = k; G.counts[c.f]++;
+  if (ok) G.score++; else G.miss.push(c);
+  beep(ok ? [523, 659, 784] : [220, 175]);
+  render();
+  if (ok && G.i < G.deck.length - 1) {
+    const tk = ++G.tk, g = G;
+    setTimeout(() => { if (G === g && S.screen === 'sort' && g.tk === tk) sortNext(); }, 1700);
+  }
+}
+function sortNext() {
+  G.tk++;
+  if (G.i >= G.deck.length - 1) {
+    const s = G.score, n = G.deck.length, st = s >= 11 ? 3 : s >= 9 ? 2 : s >= 6 ? 1 : 0;
+    const extra = G.miss.length ? '<p style="margin:12px 0 0"><b>Cartes à revoir :</b></p><div class="miss">' + G.miss.map(c => '<span>' + phrase(c.d, c.n) + ' → ' + CATS[c.f].short + '</span>').join('') + '</div>' : '<p class="lead">Aucune erreur, sans faute ! 🎯</p>';
+    finish('sort', st, 'Toutes les cartes sont rangées !', '<b class="o">' + s + '</b> cartes bien rangées sur ' + n, extra);
+    return;
+  }
+  G.i++; G.answered = false; G.picked = null; render();
+}
+
+/* ================= JEU 3 : LA MAIN DU GRAMMAIRIEN ================= */
+const PERS = { moi: 'à moi', toi: 'à toi', lui: 'à lui ou à elle', nous: 'à nous', vous: 'à vous', eux: 'à eux ou à elles' };
+const DETS = [
+  { w: 'le', f: 'def', g: 'm', n: 's', c: 'cons' }, { w: 'la', f: 'def', g: 'f', n: 's', c: 'cons' },
+  { w: 'l’', f: 'def', g: 'mf', n: 's', c: 'vow' }, { w: 'les', f: 'def', g: 'mf', n: 'p' },
+  { w: 'un', f: 'indef', g: 'm', n: 's' }, { w: 'une', f: 'indef', g: 'f', n: 's' }, { w: 'des', f: 'indef', g: 'mf', n: 'p' },
+  { w: 'ce', f: 'demo', g: 'm', n: 's', c: 'cons' }, { w: 'cette', f: 'demo', g: 'f', n: 's' },
+  { w: 'cet', f: 'demo', g: 'm', n: 's', c: 'vow' }, { w: 'ces', f: 'demo', g: 'mf', n: 'p' }
+];
+[['mon', 'ma', 'mes', 'moi'], ['ton', 'ta', 'tes', 'toi'], ['son', 'sa', 'ses', 'lui']].forEach(r => {
+  DETS.push({ w: r[0], f: 'poss', g: 'm', n: 's', p: r[3] }, { w: r[1], f: 'poss', g: 'f', n: 's', p: r[3] }, { w: r[2], f: 'poss', g: 'mf', n: 'p', p: r[3] });
+});
+[['notre', 'nos', 'nous'], ['votre', 'vos', 'vous'], ['leur', 'leurs', 'eux']].forEach(r => {
+  DETS.push({ w: r[0], f: 'poss', g: 'mf', n: 's', p: r[2] }, { w: r[1], f: 'poss', g: 'mf', n: 'p', p: r[2] });
+});
+const NOUNS = [
+  { w: 'chaise', g: 'f', n: 's' }, { w: 'trousse', g: 'f', n: 's' }, { w: 'maison', g: 'f', n: 's' }, { w: 'porte', g: 'f', n: 's' },
+  { w: 'clés', g: 'f', n: 'p' }, { w: 'fleurs', g: 'f', n: 'p' }, { w: 'voitures', g: 'f', n: 'p' },
+  { w: 'croissant', g: 'm', n: 's' }, { w: 'cartable', g: 'm', n: 's' }, { w: 'livre', g: 'm', n: 's' }, { w: 'gâteau', g: 'm', n: 's' }, { w: 'ballon', g: 'm', n: 's' },
+  { w: 'chats', g: 'm', n: 'p' }, { w: 'crayons', g: 'm', n: 'p' }, { w: 'amis', g: 'm', n: 'p' },
+  { w: 'arbre', g: 'm', n: 's', v: true }, { w: 'oiseau', g: 'm', n: 's', v: true }, { w: 'éléphant', g: 'm', n: 's', v: true }
+];
+const genre = N => (N.g === 'm' ? 'masculin' : 'féminin') + ' ' + (N.n === 's' ? 'singulier' : 'pluriel');
+
+/* renvoie null si la carte convient, sinon l’explication de l’erreur */
+function problem(d, N, fam, pers) {
+  if (d.f !== fam) return '« ' + d.w + ' » est un <b>' + CATS[d.f].name + '</b>, mais la carte demandée est un <b>' + CATS[fam].name + '</b>.';
+  if (fam === 'poss' && d.p !== pers) return '« ' + d.w + ' » ne va pas avec « c’est ' + PERS[pers] + ' ».';
+  if (d.n !== N.n) return '« ' + N.w + ' » est ' + (N.n === 's' ? 'au singulier' : 'au pluriel') + ', mais « ' + d.w + ' » est ' + (d.n === 's' ? 'singulier' : 'pluriel') + '.';
+  if (d.g !== 'mf' && d.g !== N.g) return '« ' + N.w + ' » est ' + (N.g === 'm' ? 'masculin' : 'féminin') + ', mais « ' + d.w + ' » est ' + (d.g === 'm' ? 'masculin' : 'féminin') + '.';
+  if (d.c === 'cons' && N.v) return '« ' + N.w + ' » commence par une voyelle : on n’écrit pas « ' + d.w + ' » mais ' + (fam === 'def' ? '« l’ »' : '« cet »') + '.';
+  if (d.c === 'vow' && !N.v) return '« ' + d.w + ' » s’emploie devant une voyelle, or « ' + N.w + ' » commence par une consonne.';
+  return null;
+}
+function genTurn() {
+  const N = pickOne(NOUNS), fam = pickOne(Object.keys(CATS)), pers = fam === 'poss' ? pickOne(Object.keys(PERS)) : null;
+  const good = DETS.filter(d => !problem(d, N, fam, pers)), bad = DETS.filter(d => problem(d, N, fam, pers));
+  const k = good.length > 1 && Math.random() < 0.4 ? 2 : 1;
+  const hand = shuffle(good).slice(0, k).concat(shuffle(bad.filter(d => d.f === fam)).slice(0, fam === 'poss' ? 2 : 1));
+  for (const d of shuffle(bad.filter(d => d.f !== fam))) { if (hand.length >= 5) break; hand.push(d); }
+  return { N, fam, pers, hand: shuffle(hand), valid: hand.filter(d => !problem(d, N, fam, pers)) };
+}
+function startHand() {
+  G = { turns: Array.from({ length: 8 }, genTurn), i: 0, score: 0, answered: false, chosen: null, ok: false, why: '', miss: [] };
+  S.screen = 'hand'; render();
+}
+function handView() {
+  const t = G.turns[G.i], N = t.N;
+  const req = '<div class="req">🎯 Joue une carte : <b>' + CATS[t.fam].name + '</b>' + (t.fam === 'poss' ? ' · <i>« c’est ' + PERS[t.pers] + ' »</i>' : t.fam === 'demo' ? ' · <i>« je le montre »</i>' : '') + '</div>';
+  const chosenW = G.chosen === 'trash' ? '🗑️' : G.chosen !== null ? t.hand[G.chosen].w : '?';
+  const slot = '<div class="slot ' + (G.answered ? (G.ok ? 'ok' : 'ko') : '') + '">' + (G.answered ? chosenW : '?') + '</div>';
+  const noun = '<div class="noun"><b>' + N.w + '</b><small>' + genre(N) + '</small></div>';
+  const hand = t.hand.map((d, i) => {
+    let cls = '', lab = '';
+    if (G.answered) {
+      const v = !problem(d, N, t.fam, t.pers);
+      cls = v ? 'ok' : (G.chosen === i ? 'ko' : 'dim');
+      lab = '<small class="fl-' + d.f + '">' + CATS[d.f].short + '</small>';
+    }
+    return '<button class="hc ' + cls + '" style="--r:' + ((i - 2) * 3) + 'deg" data-a="hcard" data-v="' + i + '" ' + (G.answered ? 'disabled' : '') + '>' + d.w + lab + '</button>';
+  }).join('');
+  let fb = '';
+  if (G.answered) {
+    const names = t.valid.map(d => '« ' + d.w + ' »').join(' et ');
+    fb = '<div class="fb ' + (G.ok ? 'good' : 'bad') + '"><div class="fbm">🦉</div><div><b>' + (G.ok ? '✅ ' + pickOne(GOOD) + ' +1' : '❌ ' + pickOne(BAD)) + '</b><p>' +
+      (G.ok ? '« ' + join(t.hand[G.chosen].w, N.w) + ' » : ' + CATS[t.fam].name + ' qui s’accorde avec « ' + N.w + ' » (' + genre(N) + ').' : G.why) +
+      (t.valid.length > 1 ? '<br>Ici, <b>' + t.valid.length + ' cartes</b> pouvaient convenir (' + names + ') : un déterminant peut être <b>remplacé</b> par un autre.' : (G.ok ? '' : '<br>La bonne carte était ' + names + '.')) +
+      '</p></div></div><button class="btn" data-a="next">' + (G.i === G.turns.length - 1 ? 'Voir le résultat 🏆' : 'Manche suivante →') + '</button>';
+  }
+  return '<div class="card"><div class="qmeta"><span>🎴 La main du grammairien</span><span>Manche ' + (G.i + 1) + '/' + G.turns.length + ' · Score : <b>' + G.score + '</b></span></div>' +
+    req + '<div class="table">' + slot + noun + '</div><p class="hint">Quelle carte de ta main complète le groupe nominal ?</p><div class="hand">' + hand + '</div>' +
+    '<button class="trash ' + (G.chosen === 'trash' ? 'ko' : '') + '" data-a="trash" ' + (G.answered ? 'disabled' : '') + '>🗑️ Supprimer le déterminant</button>' + fb + '</div>';
+}
+function handPlay(i) {
+  if (G.answered) return;
+  const t = G.turns[G.i];
+  if (i === 'trash') {
+    G.chosen = 'trash'; G.ok = false;
+    G.why = 'Un déterminant <b>ne peut pas être supprimé</b> : « ' + t.N.w + ' » tout seul ne fonctionne pas dans une phrase. Il faut le <b>remplacer</b> par une carte qui convient.';
+  } else {
+    const d = t.hand[i], p = problem(d, t.N, t.fam, t.pers);
+    G.chosen = i; G.ok = !p; G.why = p || '';
+  }
+  G.answered = true;
+  if (G.ok) G.score++; else G.miss.push(t);
+  beep(G.ok ? [523, 659, 784] : [220, 175]);
+  render();
+}
+function handNext() {
+  if (G.i >= G.turns.length - 1) {
+    const s = G.score, st = s >= 7 ? 3 : s >= 5 ? 2 : s >= 3 ? 1 : 0;
+    finish('hand', st, 'Ta main est terminée !', '<b class="o">' + s + '</b> bonnes cartes jouées sur ' + G.turns.length);
+    return;
+  }
+  G.i++; G.answered = false; G.chosen = null; G.ok = false; G.why = ''; render();
+}
+
+/* ============ Actions ============ */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]');
+  if (!b) return;
+  const a = b.dataset.a, v = b.dataset.v;
+  switch (a) {
+    case 'start': ({ memory: startMemory, sort: startSort, hand: startHand })[v](); window.scrollTo(0, 0); break;
+    case 'home': G = null; S.screen = 'home'; render(); break;
+    case 'lesson': S.lesson = true; render(); break;
+    case 'closeLesson': S.lesson = false; render(); break;
+    case 'bg': if (e.target === b) { S.lesson = false; render(); } break;
+    case 'mute': S.muted = !S.muted; render(); break;
+    case 'flip': flip(+v); break;
+    case 'pile': sortPick(v); break;
+    case 'hcard': handPlay(+v); break;
+    case 'trash': handPlay('trash'); break;
+    case 'next': if (S.screen === 'sort') sortNext(); else if (S.screen === 'hand') handNext(); break;
+  }
+});
+
+render();
+</script>
+</body>
+</html>
